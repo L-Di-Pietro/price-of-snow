@@ -1,0 +1,83 @@
+/* Written by src/t12_web_data.py from src/look.json. Change the colours, typefaces and sizes there. */
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 800; src: url('fonts/SofiaSansExtraCondensed-800.woff2') format('woff2'); }
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-weight: 900; src: url('fonts/SofiaSansExtraCondensed-900.woff2') format('woff2'); }
+@font-face { font-family: 'Sofia Sans Condensed'; font-weight: 400; src: url('fonts/SofiaSansCondensed-400.woff2') format('woff2'); }
+@font-face { font-family: 'Sofia Sans Condensed'; font-weight: 600; src: url('fonts/SofiaSansCondensed-600.woff2') format('woff2'); }
+@font-face { font-family: 'Sofia Sans Condensed'; font-weight: 800; src: url('fonts/SofiaSansCondensed-800.woff2') format('woff2'); }
+:root {
+  --page: #FFFFFF;
+  --ink: #000000;
+  --snow: #1D5AB0;
+  --lost: #EF4C00;
+  --guests: #FFD91F;
+  --context: #9AA1A8;
+  --quiet: #5C646B;
+  --pale: #E4E7E9;
+  --cold: #E4EBF5;
+  --ice: #8EADD8;
+  --fewer-1: #F9B9A3;
+  --fewer-2: #F77548;
+  --fewer-3: #C33204;
+  --fewer-4: #790D00;
+  --usual: #E4E7E9;
+  --more-1: #A2C1ED;
+  --more-2: #538FE9;
+  --more-3: #1D5AB0;
+  --number: 900 54pt/1.0 'Sofia Sans Extra Condensed';
+  --sentence: 900 33pt/1.0 'Sofia Sans Extra Condensed';
+  --was: 900 24pt/1.0 'Sofia Sans Extra Condensed';
+  --title: 800 25pt/1.02 'Sofia Sans Extra Condensed';
+  --unit: 900 16pt/1.0 'Sofia Sans Extra Condensed';
+  --task: 800 12pt/1.0 'Sofia Sans Extra Condensed';
+  --when: 600 10.5pt/1.1 'Sofia Sans Condensed';
+  --body: 400 11pt/1.38 'Sofia Sans Condensed';
+  --how: 400 11.5pt/1.25 'Sofia Sans Condensed';
+  --fine: 400 9pt/1.3 'Sofia Sans Condensed';
+  --source: 400 8.5pt/1.0 'Sofia Sans Condensed';
+  --big: 900 28pt/1.0 'Sofia Sans Extra Condensed';
+  --value: 900 18pt/1.0 'Sofia Sans Extra Condensed';
+  --head: 800 15pt/1.0 'Sofia Sans Extra Condensed';
+  --label: 400 10.5pt/1.2 'Sofia Sans Condensed';
+  --strong: 800 10.5pt/1.2 'Sofia Sans Condensed';
+  --axis: 400 9pt/1.0 'Sofia Sans Condensed';
+  --note: 400 8.5pt/1.0 'Sofia Sans Condensed';
+  --hair: 0.25mm;
+  --thin: 0.35mm;
+  --line: 0.9mm;
+  --heavy: 1.3mm;
+  --dot: 1.6mm;
+  --width: 297mm;
+  --height: 210mm;
+  --left: 8mm;
+  --right: 8mm;
+  --chart-width: 289mm;
+  --chart-height: 167mm;
+  --tear: 170mm;
+  --stub: 82mm;
+  --headline: 94mm;
+  --headline-width: 124mm;
+  --barcode: 223.2mm;
+  --foot: 205mm;
+}
+/* night: web/theme.js sets data-theme */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #0B1A33;
+  --ink: #FFFFFF;
+  --snow: #8ABAFC;
+  --lost: #FA5F1C;
+  --guests: #FFD21F;
+  --context: #66758F;
+  --quiet: #A9B8D0;
+  --pale: #1C2F50;
+  --cold: #13294D;
+  --ice: #4064A9;
+  --fewer-1: #5A3C3F;
+  --fewer-2: #A73815;
+  --fewer-3: #FC6E00;
+  --fewer-4: #FFC878;
+  --usual: #1A2C4B;
+  --more-1: #4064A9;
+  --more-2: #7EA7EE;
+  --more-3: #DCE5FF;
+}

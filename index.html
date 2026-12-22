@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Where is winter still safe? You set the rule</title>
+<meta name="description" content="Change the rule for a snow-safe winter and see which of 59 Swiss places still pass, day by day since 1961.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h8v8H0z' fill='white'/%3E%3Cpath d='M0 0h1v8H0zM2 0h2v8H2zM5 0h1v8H5zM7 0h1v8H7z'/%3E%3C/svg%3E">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="lib/d3.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Where is winter still safe? You set the rule</h1>
+  <p>The daily snow records of 59 places in Switzerland, most of them villages. This is natural snow there, not the ski slopes above.</p>
+  <button class="mode" id="mode">
+    <span class="mode-says" aria-hidden="true"><b></b><span>, as your device</span></span>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path class="peak" d="M2 29.5 12.5 10.5 18.4 20.6 21.6 16 30 29.5z"/><path d="M2 29.5 7.6 19.4 10.1 21.8 12.6 19 15.2 21.8 17.6 19.2 18.4 20.6 21.6 16 30 29.5z"/>
+      <g class="sun"><circle cx="24.5" cy="7" r="3.1"/><path d="M24.5 1.2v1.1M24.5 11.7v1.1M18.7 7h1.1M29.2 7h1.1M20.4 2.9l.8.8M27.8 10.3l.8.8M20.4 11.1l.8-.8M27.8 3.7l.8-.8"/></g>
+      <path class="moon" d="M25.4 1.4a5.8 5.8 0 1 0 4.8 8.2 5.2 5.2 0 0 1-4.8-8.2z"/>
+      <g class="half"><circle cx="24.5" cy="7" r="4.6"/><path d="M24.5 2.4a4.6 4.6 0 0 0 0 9.2z"/></g>
+    </svg>
+  </button>
+</header>
+
+<div class="page">
+  <aside>
+    <section class="ticket" id="ticket" aria-label="The rule and the answer">
+      <div class="rule">
+        <p id="rule">A winter is good with at least <button data-k="cm"></button> of snow on at least <button data-k="days"></button> between <button data-k="from"></button> and <button data-k="to"></button>. <br>A place is <span class="whole">snow-safe</span> if <button data-k="of10"></button> winters are good.</p>
+        <div class="tuner" data-tuner>
+          <p class="hint"><b data-name></b>. Choose another box to change its number.</p>
+          <button class="step sign less" data-step="-1" aria-label="less"></button>
+          <div class="track"><i class="expert"></i><input type="range" step="1"></div>
+          <button class="step sign more" data-step="1" aria-label="more"></button>
+          <p class="ends"><span class="low"></span><span class="mark"></span><span class="high"></span></p>
+        </div>
+      </div>
+      <div class="tear" aria-hidden="true"></div>
+      <div class="answer">
+        <h2 data-of></h2>
+        <dl class="pair">
+          <div class="then"><dt data-years="then"></dt><dd><span data-was></span></dd></div>
+          <div class="now"><dt data-years="now"></dt><dd><span data-is></span></dd></div>
+        </dl>
+        <div class="said"><b id="change" role="status"></b><button class="link small" id="experts">This is the experts’ rule</button><button class="link small" id="reset" data-reset hidden></button><span id="undone" role="status"></span>
+          <span class="undo"><button id="undo" data-undo aria-label="Undo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9.5 6 4.5 11l5 5M5 11h12.5a6.5 6.5 0 0 1 0 13H11"/></svg></button><button id="redo" data-redo aria-label="Redo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M20.5 6l5 5-5 5M25 11H12.5a6.5 6.5 0 0 0 0 13H19"/></svg></button></span></div>
+        <p class="fits" id="fits" role="status" hidden></p>
+        <p id="who"></p>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="where" aria-labelledby="map-title">
+      <h2 id="map-title"></h2>
+      <div class="land">
+        <span class="find"><select id="find" aria-label="Find a place"></select></span>
+        <svg id="map" role="img" aria-label="Map of the 59 places in Switzerland. The list below holds the same places"></svg>
+        <div id="heights"><svg aria-hidden="true"></svg></div>
+      </div>
+      <p class="how" id="picked"></p>
+    </section>
+
+    <section class="wall" aria-labelledby="wall-title">
+      <div class="wall-head">
+        <h2 id="wall-title">Every good winter since 1961</h2>
+        <p class="how" id="wall-says"></p>
+        <div class="switch" role="group" aria-label="Group or sort the places"><span>Group by</span><button data-sort="status">snow-safe</button><button data-sort="altitude">altitude</button><span>or sort by</span><button data-sort="change">change</button><button data-sort="name">name</button></div>
+        <div class="switch" role="group" aria-label="The bars show"><span>Bars show</span><button data-show="good">good winters</button><button data-show="days">days of snow</button></div>
+      </div>
+      <div>
+        <div class="years" id="years"></div>
+        <div id="groups"></div>
+      </div>
+      <button class="plain" id="more" hidden></button>
+      <div class="place" id="place" role="region" aria-labelledby="verdict-title" hidden>
+        <button class="close sign shut" id="shut" aria-label="Close this place"></button>
+        <h3 id="verdict-title"></h3>
+        <p id="verdict"></p>
+        <p id="note" hidden></p>
+        <div class="unfold">
+          <div class="beside">
+            <div class="switch" id="days-as" role="group" aria-label="Its winters"><button data-view="daily">every day</button><button data-view="trend">days per winter</button></div>
+            <p class="help" id="days-help"></p>
+          </div>
+          <svg id="days" role="img" aria-label="Every day of 66 winters"></svg>
+          <svg id="per-winter" role="img"></svg>
+        </div>
+        <div class="detail">
+          <div>
+            <h3 id="tries-title" tabindex="-1"></h3>
+            <p id="tries"></p>
+            <p><button class="link" id="every-rule"></button></p>
+          </div>
+          <div class="winter">
+            <div class="winter-head">
+              <div><h3 id="winter-title"></h3><p id="winter-says"></p></div>
+              <span class="arrows"><button class="step sign prev" id="before" aria-label="winter before"></button><button class="step sign next" id="after" aria-label="winter after"></button></span>
+            </div>
+            <svg id="curve" role="img"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="whatif" aria-labelledby="whatif-title">
+      <h2 id="whatif-title">What if the rule were different?</h2>
+      <div class="switch tabs" role="group" aria-label="Which number changes"><button data-tab="cm">Snow depth</button><button data-tab="days">Days</button><button data-tab="from">First day</button><button data-tab="to">Last day</button><button data-tab="of10">Good winters</button><button data-tab="both">Depth and days at once</button><button data-tab="years">Years</button></div>
+      <p class="how" id="whatif-says"></p>
+      <div class="switch" id="field-for" role="group" aria-label="Rules for" hidden><button data-field="all">all places</button><button data-field="one"></button></div>
+      <svg id="outlook" role="img" aria-label="How many places pass, then and now"></svg>
+      <svg id="windows" role="img"></svg>
+      <div class="field" id="field" hidden><canvas></canvas><svg></svg></div>
+      <p class="keys" id="field-key"></p>
+    </section>
+
+    <section class="keep" aria-labelledby="keep-title">
+      <h3 id="keep-title">Keep this view</h3>
+      <button class="link" id="copy">Copy the link</button><button class="link" id="save-table">Table (CSV)</button><button class="link" id="save-picture">Picture (PNG)</button>
+      <span id="kept" role="status"></span>
+    </section>
+
+    <footer>
+      <div class="tear" aria-hidden="true"></div>
+      <div class="print">
+        <p><b>What counts.</b> A winter counts if at least 94% of the days between the two dates were measured. A place counts with at least 20 such winters in 1961–90 and 8 in 2017–26, and with the same share if you choose other years. A period has at least ten winters. “7 of 10” means at least 70% of the winters that count: 8 good winters of 9 are 8.9 of 10. Ten winters are few, so a single one can change the answer. A star marks a record to read with care: open the place to see why.</p>
+        <p id="experts-rule"><b>The experts’ rule.</b> At least 30 cm on at least 100 days between 1 December and 15 April, in 7 of 10 winters. Researchers use it for ski resorts (Abegg 1996, Abegg &amp; Steiger 2016). Here it is applied to the places where snow is measured, mostly below the slopes.</p>
+        <p><b>Sources.</b> MeteoSwiss, daily snow depth, winters 1960/61 to 2025/26, November to April (CC BY). Map: © BFS, swisstopo. Dots that would cover each other stand a little apart. Own calculation in your browser.</p>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-more" id="bar-more" hidden>
+    <p class="hint"><span>Choose a number and move it.</span><button class="link small" data-reset hidden></button><span class="undo"><button data-undo aria-label="Undo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9.5 6 4.5 11l5 5M5 11h12.5a6.5 6.5 0 0 1 0 13H11"/></svg></button><button data-redo aria-label="Redo"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M20.5 6l5 5-5 5M25 11H12.5a6.5 6.5 0 0 0 0 13H19"/></svg></button></span></p>
+    <div class="bar-chips"><button data-k="cm" data-short></button><button data-k="days" data-short></button><button data-k="from" data-short></button><button data-k="to" data-short></button><button data-k="of10" data-short></button></div>
+    <div class="tuner" data-tuner>
+      <button class="step sign less" data-step="-1" aria-label="less"></button>
+      <div class="track"><i class="expert"></i><input type="range" step="1"></div>
+      <button class="step sign more" data-step="1" aria-label="more"></button>
+      <p class="ends"><span class="low"></span><span class="mark"></span><span class="high"></span></p>
+      <b data-name hidden></b>
+    </div>
+  </div>
+  <div class="bar-line">
+    <button class="bar-open" id="bar-open" aria-expanded="false" aria-controls="bar-more">Change the rule</button>
+    <b class="bar-of">Snow-safe places</b>
+    <span class="then"><small data-years="then"></small><span data-was></span></span><span class="now"><small data-years="now"></small><span data-is></span></span>
+  </div>
+</div>
+<p id="wait" role="status">Loading 66 winters of snow …</p>
+<noscript><style>#wait { display: none; }</style><p class="no-script">This page calculates in your browser. Please switch on JavaScript.</p></noscript>
+</body>
+</html>
