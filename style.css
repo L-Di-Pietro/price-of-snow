@@ -198,9 +198,11 @@ option { color: var(--ink); background: var(--page); }
 #days, #per-winter { cursor: pointer; }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr); gap: 44px; margin-top: 26px; }
 .slim-place .detail { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-#tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+#tries { display: grid; grid-template-columns: max-content auto; align-items: center; gap: 8px 12px; margin: 10px 0 0; }
+#tries:empty { display: none; }
+#star { margin-top: 6px; }
 #tries button { min-height: 40px; padding: 0 11px; border: 2px solid var(--ink); font-weight: 800; white-space: nowrap; }
-#note { margin-top: 6px; max-width: 88ch; line-height: 1.36; }          /* right under the answer: whoever reads the one must read the other */
+#note { margin-top: 6px; max-width: 98ch; line-height: 1.36; }          /* right under the answer: whoever reads the one must read the other */
 .place.is-doubt #verdict-title { color: var(--ink); }
 #fair { display: inline; min-height: 0; }
 .winter-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }

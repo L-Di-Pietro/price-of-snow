@@ -231,7 +231,7 @@ function drawAnswer(R) {
   const others = !rest.length ? "" : rest.length <= 2 ? `${names(rest)} ${just.length === rest.length ? `only just ${rest.length === 1 ? "passes" : "pass"}` : just.length ? `also pass, ${names(just)} only just` : rest.length === 1 ? "also passes" : "also pass"}.` : just.length ? `${high.length ? "Of the others, " : ""}${just.length > 2 ? just.length : names(just)} only just ${just.length === 1 ? "passes" : "pass"}.` : "";
   const lost = d3.range(P).filter(p => R.places[p].state === "lost" && !R.places[p].out), near = lost.filter(p => close(R.places[p].now)).length;
   const missed = !near ? "" : lost.length === 1 ? "The lost place misses by one winter." : near === lost.length ? `${near === 2 ? "Both" : `All ${near}`} lost places miss by one winter.` : `${near} of the ${lost.length} lost places ${near === 1 ? "misses" : "miss"} by one winter.`;
-  $("#who").textContent = [...(pass.length ? [peaks, high.length ? others : others.replace(/also /, "")] : [`No place ${above || below ? "at these altitudes " : ""}passes this rule ${today()}.`]), missed, ...pass.filter(p => doubt(R, p)).map(p => `${PLACES[p].name} passes with days that its station counts too many.`)].filter(Boolean).join(" ").replace(/(\d) (?=\S)/g, "$1\u00a0");          // a number stays with its word
+  $("#who").textContent = [...(pass.length ? [peaks, high.length ? others : others.replace(/also /, "")] : [`No place ${above || below ? "at these altitudes " : ""}passes this rule ${today()}.`]), missed, ...pass.filter(p => doubt(R, p)).map(p => `${PLACES[p].name} passes, but its snow record is doubtful.`)].filter(Boolean).join(" ").replace(/(\d) (?=\S)/g, "$1\u00a0");          // a number stays with its word
 }
 
 /* ---- the map */
@@ -475,8 +475,9 @@ function drawWall(R) {
   for (const b of $$("[data-show]")) b.setAttribute("aria-pressed", b.dataset.show === state.show);
   const unit = inDays ? "days per winter" : "good winters of ten", drag = "Drag the ends of the thick lines to compare other years.";
   $("#wall-title").textContent = inDays ? "Every winter since 1961" : "Every good winter since 1961"; $("#years small").textContent = unit;
-  const says = (bands ? inDays ? `The height of a bar is the average number of days with at least ${state.cm} cm. A full bar would be all ${full_} days.` : "The height of a blue bar is the share of the measured places with a good winter." : inDays ? `The higher a bar, the more days with at least ${state.cm} cm. A full bar is all ${full_} days. <b class="is-snow">Blue</b> is a good winter, grey is not, a gap was not measured well enough. Choose a place to see its days.` : `<b class="is-snow">Blue</b> is a good winter, a grey bar is not, a gap was not measured well enough. Small bars are outside the two periods. Choose a place to see its days.`) + (bands ? "" : " A star says: be careful with this record.") + ` ${drag}${whole() || !R.n("short") ? "" : ` ${some(R.n("short"))} ${R.n("short") === 1 ? "is" : "are"} not counted with these choices, because too little was measured.`}${PERIOD.then.length === PERIOD.now.length ? "" : ` <button class="link" id="fair">${PERIOD.then.length} winters against ${PERIOD.now.length}: is that fair?</button>`}${size.slim ? ` The two numbers are ${unit}${bands ? ", on average" : ""}, then and now.` : ""}`;
+  const says = (bands ? inDays ? `The height of a bar is the average number of days with at least ${state.cm} cm. A full bar would be all ${full_} days.` : "The height of a blue bar is the share of the measured places with a good winter." : inDays ? `The higher a bar, the more days with at least ${state.cm} cm. A full bar is all ${full_} days. <b class="is-snow">Blue</b> is a good winter, grey is not, a gap was not measured well enough. Choose a place to see its days.` : `<b class="is-snow">Blue</b> is a good winter, a grey bar is not, a gap was not measured well enough. Small bars are outside the two periods. Choose a place to see its days.`) + ` ${drag}${whole() || !R.n("short") ? "" : ` ${some(R.n("short"))} ${R.n("short") === 1 ? "is" : "are"} not counted with these choices, because too little was measured.`}${PERIOD.then.length === PERIOD.now.length ? "" : ` <button class="link" id="fair">${PERIOD.then.length} winters against ${PERIOD.now.length}: is that fair?</button>`}${size.slim ? ` The two numbers are ${unit}${bands ? ", on average" : ""}, then and now.` : ""}`;
   if (wall.says !== says) { wall.says = says; $("#wall-says").innerHTML = says; }
+  $("#star").hidden = !wall.cells.some((c, p) => PLACES[p].note && c.row.isConnected);
   $("#find").value = map.chosen && state.place !== null ? PLACES[state.place].code : "";
 }
 /* All places of one altitude in one row: for every winter the share of places with a good winter, or their average days of snow */
@@ -503,36 +504,38 @@ function shut() { const p = state.place; if (!state.open) return; held = wall.ce
 /* ---- one place: what is the matter, its 66 winters day by day, one winter as a curve. One panel that moves to the open row */
 let panel;
 const inside = what => $(what, panel);
-function doubt(R, p) {                                                      // passes only with the days that its station counts too many, or nobody can say
+function doubt(R, p) {                                                      // passes only with the days that its station counts more than its neighbours suggest, or nobody can say
   const d = PLACES[p], r = R.places[p];
-  return !!d.extra && !r.now.few && r.now.pass && !without(R, p).includes("still passes");
+  return !!d.extra && !r.now.few && r.now.pass && !without(R, p).startsWith("Even");
 }
-function without(R, p) {                                                   // Davos counts too many days since 2007: does it pass the reader's rule without them? Measured only for 30 cm and the experts' dates
+function without(R, p) {                                                   // Davos counts more days since 2007 than its neighbours suggest: does it pass the reader's rule without them? Measured only for 30 cm and the experts' dates
   const d = PLACES[p], r = R.places[p];
   if (!d.extra || r.now.few) return "";                                    // null: nobody knows
-  if (["cm", "from", "to"].some(k => state[k] !== EXPERTS[k])) return `So ${d.name} looks better than it is. By how much is only known for 30 cm and the experts’ dates.`;
+  if (["cm", "from", "to"].some(k => state[k] !== EXPERTS[k])) return `So ${d.name} may look better than it is. We measured this only for 30 cm and the experts’ dates.`;
   const real = PERIOD.now.filter(w => R.counts[p * W + w]).map(w => Math.max(0, R.deep[p * W + w] - (w + T.winters[0] >= d.extra[1] ? d.extra[0] : 0))), most = nth(real, asked(real.length));
-  return `Without them, ${d.name} ${most >= days() ? "still passes this rule." : r.now.pass ? `would not pass this rule. It would pass with ${PARAMS.days.say(most)}.` : most < days() / 2 ? "would miss this rule by even more." : `would pass with ${PARAMS.days.say(most)}, not with ${limits(p, "now", R).days}.`}`;
+  const it = `${d.name} ${recent() ? "would" : "would have"}`, be = recent() ? "be" : "been";
+  return most >= days() ? `Even without these ${d.extra[0]} days, ${it} ${be} snow-safe by this rule.` : `Without these ${d.extra[0]} days, ${r.now.pass ? `${it.replace("would", "would not")} ${be} snow-safe by this rule, only by one with ${PARAMS.days.say(most)}.` : most < days() / 2 ? `${d.name} would miss this rule by even more.` : `${d.name} would need a rule with ${PARAMS.days.say(most)}, not ${limits(p, "now", R).days}.`}`;
 }
 function drawPlace(R) {
   const p = state.place;
   if (!state.open) return;
   const d = PLACES[p], r = R.places[p], say = (n, t) => `${n}\u00a0of\u00a0${t.all}`;
   panel.className = `place is-${r.state}${doubt(R, p) ? " is-doubt" : ""}${size.full < 700 ? " slim-place" : ""}`;
-  inside("#verdict-title").innerHTML = (doubt(R, p) && r.state !== "short" ? `${d.name} passes, but its station counts too many days` : r.state === "never" ? !d.note && 10 * r.then.share >= 2 && 2 * r.now.share < r.then.share ? `${d.name} was not snow-safe, and lost most of its good winters` : recent() ? `${d.name} was not snow-safe then, and is not now` : `${d.name} was ${SAY("never")}` : `${d.name} ${recent() ? "is" : "was"} ${SAY(r.state)}`).replace(/snow-safe/g, `<span class="whole">snow-safe</span>`);
-  inside("#verdict").textContent = r.state === "short" ? `Only ${r.then.all} winters in ${years("then")} and ${r.now.all} in ${years("now")} were measured well enough between these dates.` : `${say(r.now.good, r.now)} winters ${r.now.good === 1 ? "was" : "were"} good in ${years("now")}. In ${years("then")} it was ${say(r.then.good, r.then)}.`;
+  inside("#verdict-title").innerHTML = (doubt(R, p) && r.state !== "short" ? `${d.name} ${recent() ? "is" : "was"} snow-safe by this rule, but its snow record is doubtful` : r.state === "never" ? !d.note && 10 * r.then.share >= 2 && 2 * r.now.share < r.then.share ? `${d.name} was not snow-safe, and lost most of its good winters` : recent() ? `${d.name} was not snow-safe then, and is not now` : `${d.name} was ${SAY("never")}` : `${d.name} ${recent() ? "is" : "was"} ${SAY(r.state)}`).replace(/snow-safe/g, `<span class="whole">snow-safe</span>`);
+  inside("#verdict").textContent = r.state === "short" ? `Only ${r.then.all} winters in ${years("then")} and ${r.now.all} in ${years("now")} were measured well enough between these dates.` : `${say(r.now.good, r.now)} winters ${r.now.good === 1 ? "was" : "were"} good in ${years("now")}. The rule asks for ${state.of10}\u00a0of\u00a010. In ${years("then")} it was ${say(r.then.good, r.then)}.`;
   const note = inside("#note"), tries = inside("#tries");
   note.hidden = !d.note; note.textContent = [d.note, without(R, p)].filter(Boolean).join(" ").replace("Careful: ", "");
-  if (d.note) note.prepend(Object.assign(document.createElement("b"), { textContent: "Careful: " }));
-  inside("#every-rule").textContent = `See every rule ${d.name} passes`;
+  if (d.note) note.prepend(Object.assign(document.createElement("b"), { textContent: "* Careful: " }));
+  inside("#every-rule").textContent = `See every rule that makes ${d.name} snow-safe`;
   const most = limits(p, "now", R), of10 = Math.floor(10 * r.now.share + 1e-9), offer = r.state === "short" ? [] : [["days", most.days], ["cm", most.cm], ["of10", of10]].filter(([k, v]) => v >= value(k) / 2 && v !== value(k));       // "passes with 1 of 10" helps nobody
-  inside("#tries-title").textContent = r.state === "short" ? "No answer for these dates" : r.now.pass ? offer.length ? `It ${recent() ? "still " : ""}passes with up to` : "No number can be stricter" : offer.length ? "With one number changed, it passes" : "No small change is enough";
+  inside("#tries-title").textContent = r.state === "short" ? "No answer for these dates" : r.now.pass ? `How strict could the rule be for ${d.name}?` : `What would make ${d.name} snow-safe?`;
+  inside("#tries-say").textContent = r.state === "short" ? "" : r.now.pass ? offer.length ? `With any one of these numbers it ${recent() ? "is still" : "was"} snow-safe. Try it:`.replace("any one of these numbers", offer.length > 1 ? "any one of these numbers" : "this number") : "No number of the rule can be stricter." : offer.length ? `An easier rule. ${offer.length > 1 ? "One of these numbers" : "This number"} is enough. Try it:` : "No small change of the rule is enough.";
   tries.dataset.none = offer.length || r.state === "short" || r.now.pass ? "" : "Not even half the snow depth, half the days or half the good winters.";
   tries.replaceChildren(...offer.flatMap(([key, v], i) => {
     const b = document.createElement("button");
     b.textContent = key === "of10" ? `${v} of 10 winters` : PARAMS[key].say(v); b.dataset.try = key;
     b.onclick = () => set({ [key]: v, active: key });
-    return i ? ["or", b] : [b];
+    return [b, `instead of ${value(key)}`];
   }), tries.dataset.none);
   const daily = state.view === "daily";
   for (const b of $$("[data-view]", panel)) b.setAttribute("aria-pressed", b.dataset.view === state.view);
@@ -847,7 +850,7 @@ function drawField(R, now = false) {
     $("#field-key").innerHTML = left.map(k => `<span><i style="background:var(--${kinds[k][0]});${kinds[k][0] === "page" ? "box-shadow:inset 0 0 0 1px var(--context)" : ""}"></i>${kinds[k][1]}</span>`).join("");
   }
   const part = n => n && n / F.cells.length < .005 ? "under 1%" : n < F.cells.length && n / F.cells.length >= .995 ? "over 99%" : d3.format(".0%")(n / F.cells.length), sum = d3.rollup(F.cells, v => v.length, v => v), n = (...k) => part(d3.sum(k, i => sum.get(i) || 0)), rules = d3.format(",")(F.cells.length);
-  $("#whatif-says").textContent = F.short ? `${PLACES[state.place].name} was not measured well enough between these dates.` : F.one ? `Every point is a rule. ${PLACES[state.place].name} passed ${n(1, 2)} of these ${rules} rules in ${years("then")}, and ${n(1, 3)} ${recent() ? "now" : `in ${years("now")}`}. Drag the point to choose one.${PLACES[state.place].extra ? ` Careful: its station counts too many days since ${PLACES[state.place].extra[1]}, so today it passes fewer rules than it seems.` : PLACES[state.place].note ? " Careful: this record has a break." : ""}`
+  $("#whatif-says").textContent = F.short ? `${PLACES[state.place].name} was not measured well enough between these dates.` : F.one ? `Every point is a rule. ${PLACES[state.place].name} passed ${n(1, 2)} of these ${rules} rules in ${years("then")}, and ${n(1, 3)} ${recent() ? "now" : `in ${years("now")}`}. Drag the point to choose one.${PLACES[state.place].extra ? ` Careful: its snow record is doubtful since ${PLACES[state.place].extra[1]}, so today it may pass fewer rules.` : PLACES[state.place].note ? " Careful: this record has a break." : ""}`
     : `Every point is a rule. ${!F.share.fewer && !F.share.more ? `With each of these ${rules} rules, as many places pass ${today()} as in ${years("then")}` : `With ${F.share.fewer ? part(F.share.fewer) : "none"} of these ${rules} rules, fewer places pass ${today()} than in ${years("then")}${F.share.more ? `. With ${part(F.share.more)} it is more, and then at most ${some(F.share.most)} pass` : ", and never more"}`}. Drag the point to choose one.`;
 }
 /* A name stands inside its colour, where a box around the word fits with most room. Areas too small for their name go into the key below */
