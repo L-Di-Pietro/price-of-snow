@@ -191,6 +191,8 @@ const some = (n, one = "place", more = "places") => `${n} ${n === 1 ? one : more
 const close = t => !t.pass && t.good > 0 && (t.good + 1) * 10 >= state.of10 * t.all;          // one good winter more, and the place would pass
 const same = () => Object.keys(EXPERTS).every(k => value(k) === EXPERTS[k]), whole = () => Object.keys(WHOLE).every(k => state[k] === WHOLE[k]);
 
+const WHOSE = () => same() ? "The experts’ rule:" : "Your rule:";          // one changed number, and it is no longer theirs
+
 function drawRule(R) {
   for (const b of $$("[data-k]")) {
     const key = b.dataset.k, a = PARAMS[key];
@@ -198,6 +200,7 @@ function drawRule(R) {
     b.setAttribute("aria-pressed", key === state.active);
     b.setAttribute("aria-label", `${a.name}: ${a.say(value(key))}. Change`);
   }
+  if ($("#whose").textContent !== WHOSE()) $("#whose").textContent = WHOSE();
   const key = state.active, a = PARAMS[key], at = value(key), low = a.low(), high = a.high(), expert = EXPERTS[key], moved = at !== expert && expert <= high;
   for (const t of $$("[data-tuner]")) {
     const r = $("input", t);
@@ -951,14 +954,15 @@ function savePicture() {
   const [x, y, wide, high] = [33.5, 97.5, 360, 604];
   g.strokeStyle = colour("ink"); g.lineWidth = 3; g.strokeRect(x, y, wide, high);
   const box = k => ({ box: (PARAMS[k].brief || PARAMS[k].say)(value(k)) }), words = [..."A winter is good with at least".split(" "), box("cm"), ..."of snow on at least".split(" "), box("days"), "between", box("from"), "and", { ...box("to"), dot: "." }, ..."A place is snow-safe if".split(" "), box("of10"), ..."winters are good.".split(" ")];
-  let a = x + 22, b = y + 46;
+  say(WHOSE(), x + 22, y + 50, 42);
+  let a = x + 22, b = y + 86;
   font(28);
-  for (const word of words) { const text = word.box ?? word, l = g.measureText(text).width + (word.box ? 16 : 0); if (a + l > x + wide - 16 || word === "A" && a > x + 22) { a = x + 22; b += 38; } if (word.box) { g.fillStyle = colour("ink"); g.fillRect(a, b - 25, l, 32); } g.fillStyle = colour(word.box ? "page" : "ink"); g.textAlign = "left"; g.fillText(text, a + (word.box ? 8 : 0), b); if (word.dot) { g.fillStyle = colour("ink"); g.fillText(word.dot, a + l + 1, b); a += 7; } a += l + 5.5; }
-  const mid = y + 302; g.fillStyle = colour("ink"); for (let d = x + 18; d < x + wide - 10; d += 12) { g.beginPath(); g.arc(d, mid, 2.2, 0, 7); g.fill(); }
+  for (const word of words) { const text = word.box ?? word, l = g.measureText(text).width + (word.box ? 16 : 0); if (a + l > x + wide - 16 || word === "A" && a > x + 22) { a = x + 22; b += 36; } if (word.box) { g.fillStyle = colour("ink"); g.fillRect(a, b - 25, l, 32); } g.fillStyle = colour(word.box ? "page" : "ink"); g.textAlign = "left"; g.fillText(text, a + (word.box ? 8 : 0), b); if (word.dot) { g.fillStyle = colour("ink"); g.fillText(word.dot, a + l + 1, b); a += 7; } a += l + 5.5; }
+  const mid = y + 316; g.fillStyle = colour("ink"); for (let d = x + 18; d < x + wide - 10; d += 12) { g.beginPath(); g.arc(d, mid, 2.2, 0, 7); g.fill(); }
   say($("[data-of]").textContent, x + 22, mid + 40, 23);
   [["then", R.then, x + 22, "context"], ["now", R.now, x + 186, "ink"]].forEach(([k, n, at, tone]) => { say(years(k), at, mid + 68, 17, 800); const l = say(String(n), at - 2, mid + 172, 122, 900, tone); if (k === "then" && R.now < R.then) { g.save(); g.translate(at + l / 2 - 2, mid + 130); g.rotate(-.29); g.fillStyle = colour("lost"); g.fillRect(-l * .58, -6, l * 1.16, 12); g.restore(); } });
-  say($("#change").textContent, x + 22, mid + 210, 23);
-  let line = "", down = mid + 232; font(15, 400); for (const word of [$("#who").textContent, $("#fits").textContent].join(" ").split(/ +/)) { font(15, 400); if (g.measureText(`${line} ${word}`).width > wide - 40) { say(line.trim(), x + 22, down, 15, 400); down += 18; line = ""; } line += ` ${word}`; } say(line.trim(), x + 22, down, 15, 400);
+  say($("#change").textContent, x + 22, mid + 206, 23);
+  let line = "", down = mid + 226; font(15, 400); for (const word of [$("#who").textContent, $("#fits").textContent].join(" ").split(/ +/)) { font(15, 400); if (g.measureText(`${line} ${word}`).width > wide - 40) { say(line.trim(), x + 22, down, 15, 400); down += 18; line = ""; } line += ` ${word}`; } say(line.trim(), x + 22, down, 15, 400);
   // the map: laid out for the width of the picture, so a phone saves the same picture as a computer
   const mine = size, room = w - 430 - 32, k = room / 1000, lay = s => { size = s; buildMap(); map.key = map.line = null; drawMap(R); };
   lay({ ...mine, slim: false, map: room });

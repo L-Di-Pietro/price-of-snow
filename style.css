@@ -3,7 +3,7 @@
    A filled box is always a number of the rule: it can be changed. A blue bar is always a good winter. Six letter sizes, s1 to s6 */
 :root {
   --active: var(--guests); --on-active: var(--ink); --round-active: var(--ink); --knob: var(--guests);          /* yellow: the number that is being changed, its box and its slider. Always with dark letters */
-  --s1: 14px; --s2: 17px; --s3: 23px; --s4: 30px; --s5: 68px; --s6: 136px;
+  --s1: 14px; --s2: 17px; --s3: 23px; --s4: 30px; --s5: 68px; --s6: 136px; --whose: 50px;
   --narrow: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif; --read: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
   --edge: 40px; --gap: 60px; --ticket: 380px; --pad: 24px;
 }
@@ -64,6 +64,7 @@ main > section + section { margin-top: 88px; }
 /* ---- the ticket */
 .ticket { position: sticky; top: 24px; border: 3px solid var(--ink); background: var(--page); }
 .rule { padding: 14px var(--pad) 12px; }
+#whose { margin-bottom: 4px; font: 900 var(--whose)/1.1 var(--narrow); white-space: nowrap; }          /* whose rule is it? A reader did not see that experts made it */
 #rule { font: 900 var(--s4)/1.5 var(--narrow); }
 #rule br { display: none; }
 #rule button, .bar-chips button { font: inherit; line-height: 1.06; padding: 0 9px 1px; background: var(--ink); color: var(--page); white-space: nowrap; }
@@ -264,7 +265,7 @@ footer .tear { padding: 7px 0; }
 .bar-chips button { min-height: 40px; }
 
 /* ---- a narrow computer, a tablet, a phone */
-@media (max-width: 1239px) { :root { --ticket: 340px; --gap: 40px; --edge: 32px; --pad: 18px; --s5: 58px; } #rule br { display: inline; } }
+@media (max-width: 1239px) { :root { --ticket: 340px; --gap: 40px; --edge: 32px; --pad: 18px; --s5: 58px; --whose: 46px; } #rule br { display: inline; } }
 @media (max-width: 1059px) {
   
   .page { display: block; }
@@ -276,7 +277,7 @@ footer .tear { padding: 7px 0; }
   .ticket .rule { padding-right: 34px; }
 }
 @media (max-width: 719px) {
-  :root { --edge: 16px; --pad: 18px; --s5: 46px; --s6: 132px; }
+  :root { --edge: 16px; --pad: 18px; --s5: 46px; --s6: 132px; --whose: 46px; }
   header { padding: 16px var(--edge) 16px; } h1 { padding-right: 46px; } header p { margin-top: 6px; line-height: 1.32; } .mode { top: 10px; } .mode-says { position: absolute; top: 100%; right: 4px; margin-top: -4px; } .mode-says span { display: none; }
   .switch button { min-height: 40px; }
   .ticket { display: block; }
@@ -299,14 +300,15 @@ footer .tear { padding: 7px 0; }
   .print { grid-template-columns: 1fr; gap: 14px; padding-bottom: 110px; }
   .bar-line { gap: 16px; } .bar-line span:not([data-was]):not([data-is]) { gap: 6px; } .bar-chips { font-size: var(--s2); gap: 4px; } .bar-chips button { padding: 0 7px; }
 }
+@media (max-width: 379px) { :root { --whose: 38px; } }
 /* a low window: a smaller ticket, so that the answer stays in sight */
 @media (min-width: 1060px) and (max-height: 800px) {
-  :root { --s5: 54px; --s6: 108px; }
+  :root { --s5: 54px; --s6: 108px; --whose: 42px; }
   header { padding-block: 16px; } header p { margin-top: 4px; } .mode { top: 12px; }
-  .rule { padding-block: 8px 6px; } #rule { line-height: 1.4; } .tuner { margin-top: 6px; } .hint { margin-bottom: 0; } .answer { padding-block: 2px 10px; } .pair { margin-top: 4px; }
+  .rule { padding-block: 8px 6px; } #whose { margin-bottom: 0; } #rule { line-height: 1.4; } .tuner { margin-top: 6px; } .hint { margin-bottom: 0; } .answer { padding-block: 2px 10px; } .pair { margin-top: 4px; }
 }
 @media (min-width: 1060px) and (max-height: 690px) {
-  :root { --s4: 26px; --s6: 84px; }
+  :root { --s4: 26px; --s6: 84px; --whose: 34px; }
   #rule { line-height: 1.38; } #rule br { display: inline; } .said { height: 36px; margin-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
