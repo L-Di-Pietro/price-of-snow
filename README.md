@@ -27,7 +27,7 @@ But why 30 cm, and why 100 days? On this page you can change every number of the
 | What | From | Licence |
 |---|---|---|
 | Daily snow depth, November to April, winters 1960/61 to 2025/26 | Source: MeteoSwiss | CC BY. Changed: 59 places chosen, packed into one small file |
-| Borders and lakes on the map | © BFS, swisstopo | free with the source |
+| Borders and lakes on the map | © BFS, swisstopo | only with the source, not for commercial use |
 | Typefaces Sofia Sans Condensed and Extra Condensed | The Sofia Sans Project Authors | SIL Open Font License, see `fonts/OFL.txt` |
 | D3 7.9 | Mike Bostock | ISC, see `lib/d3-LICENSE.txt` |
 
