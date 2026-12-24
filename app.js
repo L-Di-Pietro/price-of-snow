@@ -517,7 +517,7 @@ function without(R, p) {                                                   // Da
   if (["cm", "from", "to"].some(k => state[k] !== EXPERTS[k])) return `So ${d.name} may look better than it is. We measured this only for 30 cm and the experts’ dates.`;
   const real = PERIOD.now.filter(w => R.counts[p * W + w]).map(w => Math.max(0, R.deep[p * W + w] - (w + T.winters[0] >= d.extra[1] ? d.extra[0] : 0))), most = nth(real, asked(real.length));
   const it = `${d.name} ${recent() ? "would" : "would have"}`, be = recent() ? "be" : "been";
-  return most >= days() ? `Even without these ${d.extra[0]} days, ${it} ${be} snow-safe by this rule.` : `Without these ${d.extra[0]} days, ${r.now.pass ? `${it.replace("would", "would not")} ${be} snow-safe by this rule, only by one with ${PARAMS.days.say(most)}.` : most < days() / 2 ? `${d.name} would miss this rule by even more.` : `${d.name} would need a rule with ${PARAMS.days.say(most)}, not ${limits(p, "now", R).days}.`}`;
+  return most >= days() ? `Even without these ${d.extra[0]} days, ${it} ${be} snow-safe by this rule.` : `Without these ${d.extra[0]} days, ${r.now.pass ? `${it.replace("would", "would not")} ${be} snow-safe by this rule, only by one with ${PARAMS.days.say(most)}.` : most < days() / 2 ? `${d.name} would miss this rule by even more.` : `${d.name} would pass a rule with ${PARAMS.days.say(most)}, but not with ${limits(p, "now", R).days}.`}`;
 }
 function drawPlace(R) {
   const p = state.place;
