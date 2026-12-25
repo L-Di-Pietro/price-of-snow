@@ -666,12 +666,10 @@ function drawWinter(R, p) {
     curve.built = true;
     for (const c of ["outside", "some", "good"]) svg.append("path").attr("class", c);
     svg.append("line").attr("class", "base"); svg.append("path").attr("class", "outline limit").attr("fill", "none"); svg.append("g").attr("class", "months"); svg.append("g").attr("class", "scale");
-    svg.append("text").attr("class", "peak strong");
     svg.append("rect").attr("class", "listen").attr("tabindex", 0).attr("role", "slider").attr("aria-label", "One day of this winter. Arrow keys: left and right").on("pointermove pointerdown", e => read(Math.floor(curve.x.invert(d3.pointer(e, svg.node())[0])))).on("pointerleave", e => { if (e.pointerType === "mouse") read(null); })
       .on("keydown", e => { const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (go) { e.preventDefault(); e.stopPropagation(); read((curve.day ?? 91) + go, go); } });          // after a touch the day stays
     grip(svg, "depth").call(d3.drag().container(svg.node()).on("start", () => { curve.held = true; set({ active: "cm" }); }).on("drag", e => set({ cm: Math.round(curve.y.invert(e.y)) }, true)).on("end", () => { curve.held = false; set({}); }));
     for (const key of ["from", "to"]) grip(svg, `side ${key}`).call(d3.drag().container(svg.node()).on("start", () => set({ active: key })).on("drag", e => set({ [key]: Math.round(curve.x.invert(e.x)) - (key === "to") }, true)).on("end", () => set({})));
-    svg.select(".peak").raise();
     svg.append("g").attr("class", "reading").style("display", "none").call(g => { g.append("line"); g.append("circle").attr("r", 4); });
   }
   const n = R.deep[i], ask = days(), counts = R.counts[i], good = counts && n >= ask, base = Y(0).toFixed(1);
@@ -681,9 +679,6 @@ function drawWinter(R, p) {
   svg.select(".base").attr("x1", left).attr("x2", w).attr("y1", Y(0)).attr("y2", Y(0));
   svg.select(".months").selectAll("text").data(["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"]).join("text").attr("x", (_, j) => x([15, 45, 76, 106, 136, 167][j])).attr("text-anchor", "middle").attr("y", h - 5).text(d => d);
   svg.select(".listen").attr("x", left).attr("y", head).attr("width", w - left).attr("height", h - head - foot);
-  const peak = d3.greatest(real.filter(q => row[q] !== MISSING), q => row[q]), says = peak === undefined ? "" : `${row[peak]} cm on ${short(date(peak, state.winter))}`, wide = width(says, "s1", 800), lines = [x(state.from), x(state.to + 1)], near_ = lines[1] - lines[0] < 152;
-  const tags = lines.map((l, i) => { const t = width(short(date(i ? state.to : state.from)), "s1", 800) + 32; return i ? [l - t, l + 4, near_ ? 50 : 26] : [l - 4, l + t, 26]; }), room = peak === undefined ? [] : [[9, -6], [-6 - wide, -6], [9, 6], [-6 - wide, 6], [9, 20], [-6 - wide, 20], ...lines.flatMap(l => Math.abs(l - x(peak)) < 16 ? [[l - x(peak) + (l > x(peak) ? 7 : -7 - wide), -6], [l - x(peak) + (l > x(peak) ? 7 : -7 - wide), 6]] : [])].map(([dx, dy], i) => { const a = x(peak) + dx, b = a + wide, low = Y(row[peak]) + dy; return { a, low, cost: i + (a < left || b > w || low < head + 10 || tags.some(t => a < t[1] && b > t[0] && low - 13 < t[2]) ? 1e3 : 0) + (lines.some(l => l > a - 3 && l < b + 3) ? 1e3 : 0) }; }), spot = d3.least(room, d => d.cost);
-  svg.select(".peak").style("display", spot && spot.cost < 1e3 && row[peak] > state.cm * 1.25 ? null : "none").attr("x", spot?.a ?? 0).attr("y", spot?.low ?? 0).text(says);
   const depth = svg.select(".depth"), level = Math.max(head, Y(state.cm)), l = tag(depth, `${state.cm} cm`, 0, level, "start", "up");
   svg.select(".scale").selectAll("text").data(d3.ticks(0, Y.domain()[1], 3).filter(t => t && Math.abs(Y(t) - level) > 21)).join("text").attr("x", left - 8).attr("text-anchor", "end").attr("y", t => Y(t) + 5).text(t => `${t} cm`);
   depth.select("line").attr("x1", l).attr("x2", w).attr("y1", level).attr("y2", level); depth.select(".hit:last-child").attr("y", level - 20).attr("height", 40).attr("width", l + 6); depth.select(".along").attr("x", left).attr("width", w - left).attr("y", level - 7).attr("height", 14);

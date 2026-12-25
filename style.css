@@ -218,7 +218,7 @@ option { color: var(--ink); background: var(--page); }
 svg text.in-tag { fill: var(--page); font-weight: 800; }
 .handle .tag { fill: var(--active); stroke: var(--round-active); stroke-width: 2.5; } svg .handle text.in-tag { fill: var(--on-active); }          /* the same number as the yellow box on the ticket */
 svg text.strong { fill: var(--ink); font-weight: 800; }
-svg text.peak { pointer-events: none; paint-order: stroke; stroke: var(--cold); stroke-width: 4px; stroke-linejoin: round; } .expert-mark text { paint-order: stroke; stroke-width: 5px; stroke-linejoin: round; }
+.expert-mark text { paint-order: stroke; stroke-width: 5px; stroke-linejoin: round; }
 .dab { display: inline-block; width: 7px; height: 13px; margin: 0 1px -2px; } .dab.good { background: var(--snow); } .dab.some { background: var(--ice); }
 svg text { -webkit-user-select: none; user-select: none; }
 .frame { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
