@@ -62,6 +62,7 @@ function set(patch, busy = false, exact = false) {
   s.winter = fit(s.winter, T.winters[0], T.winters[1]);
   if ("active" in patch && !("tab" in patch) && s.tab !== "both") s.tab = s.active;          // the chart of other rules follows the chosen number
   s.busy = busy;
+  if (STEPS().some(k => k in patch)) undone("");                             // the next change, and what the arrow brought back is no longer true
   if (!busy && s.place !== null && out(s.place)) { s.place = null; s.open = false; }
   frame ||= requestAnimationFrame(() => {
     frame = 0;
@@ -890,9 +891,9 @@ function travel(from, to) {
   const old = JSON.parse(log.at), patch = Object.fromEntries(STEPS().map((k, i) => [k, old[i]])), changed = STEPS().find(k => patch[k] !== state[k]) ?? "sort";
   set({ ...patch, ...(changed in EXPERTS ? { active: changed } : {}) }, false, true);          // the yellow box goes to the number that changes back
   const many = before.filter((v, i) => v !== old[i]).length > 2;          // a whole reset came back
-  $("#undone").textContent = many ? "Your numbers are back" : `${changed in EXPERTS ? `${PARAMS[changed].name}: ${(PARAMS[changed].brief || PARAMS[changed].say)(value(changed))}` : PART[changed]()} again`;
-  $(".said").classList.add("told"); clearTimeout(travel.later); travel.later = setTimeout(() => $(".said").classList.remove("told"), 3500);
+  undone(many ? "Your numbers are back" : `${changed in EXPERTS ? `${PARAMS[changed].name}: ${(PARAMS[changed].brief || PARAMS[changed].say)(value(changed))}` : PART[changed]()} again`);
 }
+function undone(text) { $("#undone").textContent = text; clearTimeout(undone.later); if (text) undone.later = setTimeout(undone, 3500, ""); }          // beside the arrows, for a moment: what came back
 const monthDay = d3.utcFormat("%m-%d");
 function pack() {                                                           // only what differs from the start
   const q = [], put = (k, v, usual) => { if (v !== usual) q.push(`${k}=${v}`); };
@@ -1042,7 +1043,7 @@ function listen() {
     if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && state.open) { e.preventDefault(); set({ winter: state.winter + (e.key === "ArrowLeft" ? -1 : 1) }); }
   };
   for (const b of $$("[data-undo]")) b.onclick = () => travel(log.past, log.next); for (const b of $$("[data-redo]")) b.onclick = () => travel(log.next, log.past);
-  $("#experts").onclick = () => goTo($("#experts-rule"));
+  $("#experts").onclick = e => { if (e.detail < 2) goTo($("#experts-rule")); };          // not the second click of a double click on the way back: the two links take turns in one place
   addEventListener("keydown", e => { if (!(e.metaKey || e.ctrlKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === "z" || k === "y") { e.preventDefault(); k === "y" || e.shiftKey ? travel(log.next, log.past) : travel(log.past, log.next); } });
   $("#copy").onclick = copy; $("#save-table").onclick = saveTable; $("#save-picture").onclick = savePicture;
   addEventListener("hashchange", e => { const view = unpack(new URL(e.newURL).hash); map.chosen = view.chosen; set(view.patch, false, true); });          // a link to another view, opened on this page

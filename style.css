@@ -64,6 +64,8 @@ main > section + section { margin-top: 88px; }
 /* ---- the ticket */
 .ticket { position: sticky; top: 24px; border: 3px solid var(--ink); background: var(--page); }
 .rule { padding: 14px var(--pad) 12px; }
+.above { display: flex; align-items: center; height: 22px; margin-bottom: 3px; }          /* who the experts are, or the way back to their rule. The line takes 22 px, a finger has 40 */
+#experts { font-weight: 400; color: var(--quiet); text-decoration-thickness: 1px; }
 #whose { margin-bottom: 4px; font: 900 var(--whose)/1.1 var(--narrow); white-space: nowrap; }          /* whose rule is it? A reader did not see that experts made it */
 #rule { font: 900 var(--s4)/1.5 var(--narrow); }
 #rule br { display: none; }
@@ -105,9 +107,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .said { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 6px; }
 .undo { display: flex; margin-right: -8px; } .undo button { width: 40px; height: 44px; padding: 7px 5px; } .undo svg { display: block; width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 3; }
 .undo [aria-disabled=true] { opacity: .28; cursor: default; }
-#undone { display: none; margin-left: auto; font-size: var(--s1); font-weight: 800; line-height: 1.15; text-align: right; } .told #undone { display: block; } .told #experts, .told #reset { display: none; }          /* for a moment: what came back */
+#undone { flex: 1; font-size: var(--s1); font-weight: 800; line-height: 1.15; text-align: right; text-wrap: balance; }          /* for a moment: what an arrow brought back */
 .said b { font: 900 var(--s3)/1 var(--narrow); white-space: nowrap; }
-#experts { font-weight: 400; color: var(--quiet); text-decoration-thickness: 1px; } #experts, #reset { margin-left: auto; }
 #who { min-height: 3.96em; line-height: 1.32; text-wrap: balance; }
 
 /* ---- the map */
