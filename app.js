@@ -607,7 +607,7 @@ function drawDays(R, p) {
     g.select(".hit:last-child").attr("x", size.slim ? 0 : bars).attr("width", l + 14).attr("y", label - 20).attr("height", 40);
     g.select(".along").attr("width", size.slim ? 0 : bars).attr("y", line - 7).attr("height", 14);
   }
-  inside("#days-help").innerHTML = `One column is one winter, from 1 November down to 30 April. A mark is a day with at least ${state.cm} cm: <i class="dab good"></i> in a good winter, <i class="dab some"></i> in one that is not. Days outside the two dates do not count. Drag the dates, or choose a winter.`;
+  inside("#days-help").innerHTML = `One column is one winter, from 1\u00a0November down to 30\u00a0April. A mark is a day with at least ${state.cm} cm: <i class="dab good"></i> in a good winter, <i class="dab some"></i> in one that is not. Days outside the two dates do not count. Drag the dates, or choose a winter.`;
 }
 
 /* The same 66 winters as numbers of days, with a straight line through them and how sure it is */
@@ -849,7 +849,7 @@ function drawField(R, now = false) {
     $("#field-key").innerHTML = left.map(k => `<span><i style="background:var(--${kinds[k][0]});${kinds[k][0] === "page" ? "box-shadow:inset 0 0 0 1px var(--context)" : ""}"></i>${kinds[k][1]}</span>`).join("");
   }
   const part = n => n && n / F.cells.length < .005 ? "under 1%" : n < F.cells.length && n / F.cells.length >= .995 ? "over 99%" : d3.format(".0%")(n / F.cells.length), sum = d3.rollup(F.cells, v => v.length, v => v), n = (...k) => part(d3.sum(k, i => sum.get(i) || 0)), rules = d3.format(",")(F.cells.length);
-  $("#whatif-says").textContent = F.short ? `${PLACES[state.place].name} was not measured well enough between these dates.` : F.one ? `Every point is a rule. ${PLACES[state.place].name} passed ${n(1, 2)} of these ${rules} rules in ${years("then")}, and ${n(1, 3)} ${recent() ? "now" : `in ${years("now")}`}. Drag the point to choose one.${PLACES[state.place].extra ? ` Careful: its snow record is doubtful since ${PLACES[state.place].extra[1]}, so today it may pass fewer rules.` : PLACES[state.place].note ? " Careful: this record has a break." : ""}`
+  $("#whatif-says").textContent = F.short ? `${PLACES[state.place].name} was not measured well enough between these dates.` : F.one ? `Every point is a rule. ${PLACES[state.place].name} passed ${n(1, 2)} of these ${rules} rules in ${years("then")}, and ${n(1, 3)} ${recent() ? "now" : `in ${years("now")}`}. Drag the point to choose one.${PLACES[state.place].extra ? ` Careful: its snow record has been doubtful since ${PLACES[state.place].extra[1]}, so today it may pass fewer rules.` : PLACES[state.place].note ? " Careful: this record has a break." : ""}`
     : `Every point is a rule. ${!F.share.fewer && !F.share.more ? `With each of these ${rules} rules, as many places pass ${today()} as in ${years("then")}` : `With ${F.share.fewer ? part(F.share.fewer) : "none"} of these ${rules} rules, fewer places pass ${today()} than in ${years("then")}${F.share.more ? `. With ${part(F.share.more)} it is more, and then at most ${some(F.share.most)} pass` : ", and never more"}`}. Drag the point to choose one.`;
 }
 /* A name stands inside its colour, where a box around the word fits with most room. Areas too small for their name go into the key below */
