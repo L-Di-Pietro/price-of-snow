@@ -8,6 +8,7 @@ Experts call a ski area snow-safe if at least 30 cm of snow lie on at least 100 
 
 But why 30 cm, and why 100 days? On this page you can change every number of the rule, and the map, the list and the charts answer at once.
 
+- **New here?** Choose “Tutorial” at the top right. It walks you through the page, one part after the other, and you try each one yourself. It never starts by itself, and afterwards your own view is back.
 - **Change the rule:** snow depth, days, first and last day, good winters out of ten. Drag the slider, or drag in the charts.
 - **Compare other years,** or only the places of some altitudes: drag the ends of the thick lines.
 - **Is 30 winters against 10 fair?** The page counts every ten winters in a row since 1961. By the experts’ rule, 5 to 16 places pass, and only 5 in the four newest.
@@ -35,6 +36,6 @@ The rule: Abegg 1996, quoted in Elsasser, Bürki and Abegg 2000, “Klimawandel 
 
 ## How it works
 
-Three plain files (`index.html`, `style.css`, `app.js`) and one library, D3. No server, no account, no cookies, nothing is sent anywhere. The daily snow of 66 winters is 331 kB, so your browser calculates every answer itself. It remembers only one thing on your device: light or dark.
+Plain files and one library, D3: `index.html`, `style.css` and `app.js` are the page, `tour.css` and `tour.js` the tutorial. No server, no account, no cookies, nothing is sent anywhere. The daily snow of 66 winters is 331 kB, so your browser calculates every answer itself. It remembers only one thing on your device: light or dark.
 
 To run it on your own computer, start a small server in this folder, for example `python3 -m http.server`, and open the address it prints.
