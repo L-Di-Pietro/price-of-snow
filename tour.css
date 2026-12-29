@@ -1,26 +1,29 @@
 /* The tutorial (tour.js). Its button stands in the head of the page, light and card exist only while it runs */
 
-/* ---- the button: a word and a signpost in the corner, light and dark beside it. On a phone one above the other */
-#tutorial { gap: 7px; }
-#tutorial span { font-size: var(--s2); font-weight: 800; }
-#tutorial .line { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#mode { right: calc(var(--edge) + 116px); }
-@media (max-width: 1359px) { .mode-says { position: absolute; top: 100%; left: 50%; right: auto; margin-top: -5px; line-height: 14px; transform: translateX(-50%); } .mode-says span { display: none; } }          /* no room beside the title: the word of light and dark stands below its icon */
-@media (max-width: 1059px) { h1 { padding-right: 176px; } }
-@media (max-width: 559px) {
-  h1 { padding-right: 46px; }
-  #tutorial, #mode { flex-direction: column-reverse; gap: 0; right: 7px; padding: 0 2px; } #tutorial svg, #mode svg { width: 36px; height: 36px; }
-  #tutorial { top: 3px; height: 52px; } #tutorial span { font-size: var(--s1); line-height: 16px; }
-  #mode { top: 54px; right: 10px; width: 44px; height: 44px; justify-content: center; }
-}
+/* ---- the two buttons of the head, each in a slim box of its own: light and dark, and the tutorial. On a phone they stand in a row above the title, so that it keeps its two lines */
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: start; } header p { grid-column: 1 / -1; } h1 { padding: 0; }
+#tools { grid-area: 1 / 2; display: flex; gap: 16px; margin-top: 6px; }
+#tools .mode { position: relative; inset: auto; height: 36px; padding: 0 7px; border: 2px solid var(--ink); } #tools .mode::after { content: ""; position: absolute; inset: -8px; }          /* a finger needs more than the box */
+#tools #tutorial { gap: 5px; padding: 0 5px 0 10px; } #tools #tutorial[hidden] { display: flex !important; visibility: hidden; }          /* it keeps its room, so that nothing jumps when it appears */
+#tools svg { width: 27px; height: 27px; } #tutorial span { padding-top: 3px; font-weight: 800; } #tutorial .line { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { #tools .mode:hover { background: var(--pale); } }
+.mode-says { position: absolute; right: calc(100% + 10px); margin: 0; }          /* the word stands beside its box, or below it where the title leaves no room */
+@media (max-width: 1359px) { .mode-says span { display: none; } }
+@media (min-width: 560px) and (max-width: 1359px) { .mode-says { top: calc(100% + 5px); right: 50%; line-height: 14px; transform: translateX(50%); } }
+@media (max-width: 559px) { .mode-says { top: auto; } #tools { grid-area: 1 / 1 / auto / -1; justify-self: end; margin: -4px 0 10px; } h1 { grid-area: 2 / 1 / auto / -1; } }
 
-/* ---- the light: a frame around the lit part. Its shadow covers the rest of the page and lets every click through, what lies in it is inert */
-#tour-light { position: absolute; z-index: 10; pointer-events: none; box-shadow: 0 0 0 3px #fff, 0 0 0 9999px rgba(0, 0, 0, .62); }
-:root[data-theme=dark] #tour-light { box-shadow: 0 0 0 3px #fff, 0 0 0 9999px rgba(0, 0, 0, .74); }
+/* ---- the light: a frame around the lit part. Its shadow covers the rest of the page and lets every click through, what lies in it is inert.
+   The frame has the colour of all lines: black by day, white at night. Half a ticket (own) and the small bar have such a line already, there it lies exactly on it: two lines side by side would look like a mistake */
+#tour-light { --shade: 0 0 0 9999px rgba(0, 0, 0, .62); position: absolute; z-index: 10; pointer-events: none; box-shadow: 0 0 0 3px var(--ink), var(--shade); }
+#tour-light.own { box-shadow: inset 0 0 0 3px var(--ink), var(--shade); }
+[data-tour=bar] #tour-light { box-shadow: inset 0 3px var(--ink), inset 0 -3px var(--ink), var(--shade); }
+@media (min-width: 720px) and (max-width: 1059px) { [data-tour=rule] #tour-light.own { box-shadow: inset -3px 0 var(--ink), var(--shade); } }          /* on a tablet the dotted line lies in the light: only the side beside it needs a line, and the punched half circles stay open */
 svg[inert], svg[inert] * { pointer-events: none; }
 :is(#experts, #shut, #every-rule)[inert] { opacity: .3; }          /* in the light, but it would lead away */
+@media (min-width: 1060px) { [data-tour=answer] .ticket .answer { padding-block: 14px 8px; } } @media (min-width: 1060px) and (max-height: 800px) { [data-tour=answer] .ticket .answer { padding-block: 10px 2px; } }          /* its heading would stick to the edge of the light: 8 px from below go above it */
+@media (max-width: 719px) { :is([data-tour=bar], [data-tour=map], [data-tour=heights]) .find { visibility: hidden; } }          /* on a phone the list of places lies right behind the upper edge of the card */
 [data-tour=place] #years { visibility: hidden; }          /* the heading of the list would lie on the open place */
-[data-tour=bar] #bar { padding-bottom: 10px; }          /* lifted above the card, it needs no room for the line at the lower edge of an iPhone */
+[data-tour=bar] #bar { padding-bottom: 13px; }          /* lifted above the card, it needs no room for the line at the lower edge of an iPhone */
 #tour-wait { position: fixed; inset: 0; z-index: 12; }
 
 /* ---- the card: a small lift ticket. Every step that is done is a punched hole */
@@ -29,9 +32,10 @@ svg[inert], svg[inert] * { pointer-events: none; }
 #tour-card::before, #tour-card::after { content: ""; box-sizing: border-box; position: absolute; bottom: var(--low); width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 50%; } #tour-card::before { left: -16px; } #tour-card::after { right: -16px; }
 #tour-text { min-height: 0; overflow-y: auto; }
 #tour-title { padding-right: 40px; } #tour-title:focus { outline: none; }
+body:not(.keys-used) #tour-card :focus-visible { outline: none; }          /* the ring is for the keyboard, not after a tap */
 #tour-text p { margin-top: 5px; line-height: 1.32; text-wrap: pretty; } #tour-try { min-height: 2.64em; } #tour-try:empty { display: none; }
-#tour-end { top: 0; right: 0; }
-#tour-holes { flex: none; display: flex; justify-content: space-between; align-items: center; height: 26px; margin: 4px 14px 0; }
+#tour-end { top: 0; right: 0; outline-offset: -4px; }          /* the ring for the keyboard would be cut at the corner of the card */
+#tour-holes { flex: none; display: flex; justify-content: space-between; align-items: center; height: 26px; margin: 6px 14px 0; }
 #tour-holes i { width: var(--dot); height: var(--dot); border: 2px solid var(--ink); border-radius: 50%; } #tour-holes .done { background: var(--ink); } #tour-holes .now { width: calc(var(--dot) + 6px); height: calc(var(--dot) + 6px); border-width: 5px; }
 #tour-foot { flex: none; display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; height: 46px; }
 #tour-count { text-align: center; font-size: var(--s1); color: var(--quiet); }

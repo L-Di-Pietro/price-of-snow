@@ -39,7 +39,7 @@ const years = when => { const a = state[`${when}0`], b = state[`${when}1`]; retu
 const recent = () => state.now1 === T.winters[1], today = () => recent() ? "today" : `in ${years("now")}`;          // "still" and "no longer" are only true if the second period ends now
 
 /* What the reader touches or looks at stays where it is, although rows come and go higher up: the open place if it is in sight, otherwise the part of the page in the middle of the window */
-const HOLD = ".row, .place, #more, main > section";
+const HOLD = ".row, .place, #more, #heights, main > section", hold = e => e?.closest("#years, .wall-head") ? $("#groups") : e?.closest(HOLD) ?? null;          // the words and lines above the list keep their distance to it
 let held = null;
 function anchor() {
   if (scrollY <= 0) return null;
@@ -391,8 +391,9 @@ function drawHeights(R) {
   const { at, slim, dots, long } = altitudes, on = map.over ?? state.place;
   altitudes.brace.lay(slim ? (long - 16) / (WHOLE.high - WHOLE.low) : -(long - 44) / (WHOLE.high - WHOLE.low), v => at(v), 8);
   altitudes.g.selectAll("circle").data(d3.range(P).sort((a, b) => (a === on) - (b === on)), p => p).join("circle").attr("class", p => `dot ${R.places[p].state}${R.places[p].out ? " out" : ""}${p === on ? " near" : ""}`).attr("cx", p => dots[p][0]).attr("cy", p => dots[p][1]).attr("r", slim ? 3.4 : 4.1).order();
-  const mine = [state.low > WHOLE.low && state.low, state.high < WHOLE.high && state.high].filter(Boolean), ticks = [500, 1500, 2500].filter(v => !mine.some(m => Math.abs(at(m) - at(v)) < (slim ? 56 : 18)));
-  if (slim && mine.length === 2 && Math.abs(at(mine[1]) - at(mine[0])) < 56) mine.splice(0, 2, [...mine]);
+  const middle = v => at(v) + (!slim ? 0 : at(v) < 34 ? 22 : at(v) > long - 34 ? -22 : 0), near = (a, b) => Math.abs(middle(a) - middle(b)) < (slim ? 56 : 18);          // near an end of the strip, a number stands beside its place
+  const mine = [state.low > WHOLE.low && state.low, state.high < WHOLE.high && state.high].filter(Boolean), ticks = [500, 1500, 2500].filter(v => !mine.some(m => near(m, v)));
+  if (slim && mine.length === 2 && near(...mine)) mine.splice(0, 2, [...mine]);
   altitudes.t.selectAll("text").data([...ticks.map(v => ({ v, text: `${metres(v)} m` })), ...mine.map(v => Array.isArray(v) ? { v: (v[0] + v[1]) / 2, text: `${metres(v[0])}–${metres(v[1])} m`, mine: true } : { v, text: `${metres(v)} m`, mine: true })]).join("text").attr("class", d => d.mine ? "strong" : null).text(d => d.text)
     .attr("text-anchor", d => slim ? at(d.v) < 34 ? "start" : at(d.v) > long - 34 ? "end" : "middle" : "end").attr("x", d => slim ? Math.max(0, Math.min(long, at(d.v))) : 112).attr("y", d => slim ? 64 : at(d.v) + 5);
 }
@@ -1009,8 +1010,8 @@ function stick() {                                                          // a
 }
 
 function listen() {
-  addEventListener("pointerdown", e => { held = e.target.closest?.(HOLD) ?? null; document.body.classList.remove("keys-used"); }, true);
-  addEventListener("keydown", () => { held = document.activeElement?.closest(HOLD) ?? null; document.body.classList.add("keys-used"); }, true);
+  addEventListener("pointerdown", e => { held = hold(e.target.closest ? e.target : null); document.body.classList.remove("keys-used"); }, true);
+  addEventListener("keydown", () => { held = hold(document.activeElement); document.body.classList.add("keys-used"); }, true);
   for (const b of $$("[data-k]")) b.onclick = () => set({ active: b.dataset.k });
   for (const t of $$("[data-tuner]")) {
     const r = $("input", t);

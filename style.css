@@ -201,7 +201,7 @@ option { color: var(--ink); background: var(--page); }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr); gap: 44px; margin-top: 26px; }
 .slim-place .detail { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 #tries { display: grid; grid-template-columns: max-content auto; align-items: center; gap: 8px 12px; margin: 10px 0 0; }
-#tries:empty { display: none; }
+#tries:not([data-none=""]) { display: block; } #tries:empty { display: none; }          /* a sentence instead of numbers takes the whole width and wraps */
 #star { margin-top: 6px; }
 #tries button { min-height: 40px; padding: 0 11px; border: 2px solid var(--ink); font-weight: 800; white-space: nowrap; }
 #note { margin-top: 6px; max-width: 98ch; line-height: 1.36; }          /* right under the answer: whoever reads the one must read the other */
@@ -210,10 +210,11 @@ option { color: var(--ink); background: var(--page); }
 .winter-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .arrows { display: flex; } .arrows .step { width: 40px; height: 40px; } .arrows .step + .step { margin-left: -2px; }
 #winter-says { margin: 3px 0 10px; min-height: 1.4em; }
-.some { fill: var(--ice); } .outside { fill: var(--page); }
+.some { fill: var(--ice); } .outside { fill: var(--page); } [data-theme=dark] .outside { fill: color-mix(in srgb, var(--ice) 50%, var(--cold)); }          /* at night, dark marks on a dark ground could not be seen */
 .listen, .hit { fill: transparent; }
 .in-sign { fill: var(--page); }
 .grip { cursor: ns-resize; touch-action: none; } .grip.side { cursor: ew-resize; }
+@media (pointer: coarse) { .grip .along { pointer-events: none; } }          /* a finger pulls a line at its label: along the line it would catch every swipe that should only scroll */
 .grip line, .limit { stroke: var(--ink); stroke-width: 2; pointer-events: none; }
 .tag { fill: var(--ink); }
 svg text.in-tag { fill: var(--page); font-weight: 800; }
