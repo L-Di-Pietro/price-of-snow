@@ -1,13 +1,28 @@
 /* The tutorial. The part that is explained stands in the light and works, the rest of the page lies in the shadow.
 
    It starts only with a click on "Tutorial", and nothing is remembered: no cookie, no start by itself.
+   over     what opens over the page has one entry in the history of the browser, so that the back button of a phone closes it
+   ask()    two ways: walk through it, which is this file, or watch the video, which is film.js
    WALK     the steps: what is lit, what the card says, what to try, and what the card answers. Every number is read from the page
    go()     to another step. Each one starts from the experts' rule, so that words and picture always fit
    look()   runs with every picture of the screen: the light follows its part, and a page that was scrolled away comes back
    end()    the reader's own view is back: rule, places, arrows, and where the page stood
 
-   It uses app.js (state, set, log, map, wall), and app.js does not know about it: without tour.js, tour.css and three lines in index.html it is gone */
+   It uses app.js (state, set, log, map, wall), and app.js does not know about it: without tour.js, tour.css and three lines in index.html it is gone. Without film.js, "Tutorial" leads straight to the steps */
 "use strict";
+
+const over = {                                                               // the choice, the film and the tutorial share one entry: whoever opens the next one takes it over
+  close: null, then: null,                                                   // close: what the back button closes. then: we are going back ourselves, and this comes afterwards
+  enter(close) {
+    const push = () => { address(); history.scrollRestoration = "manual"; history.pushState({ over: true }, ""); };          // address(): what the reader changed a moment ago belongs into the old entry. manual: on the way back, the browser must not move the page to a place that it remembers
+    over.close = close; if (over.then) over.then = push; else if (!history.state?.over) push();
+  },
+  leave(then = () => {}) { const goes = over.then; over.close = null; if (!goes && !history.state?.over) return then(); over.then = then; if (!goes) history.back(); },
+};
+addEventListener("popstate", () => {
+  if (history.state?.over) return;                                           // forward again: nothing opens by itself
+  const act = over.then ?? over.close; history.scrollRestoration = "auto"; if (over.then) over.then = null; else over.close = null; act?.();
+});
 
 {
   const slim = matchMedia("(max-width: 1059px)"), flat = matchMedia("(max-width: 1059px) and (max-height: 480px)"), button = $("#tutorial"), bar = $("#bar");          // slim: one column, the card lies at the lower edge. flat: a phone held sideways
@@ -26,7 +41,7 @@
   /* light: parts from the most important to the least. As many are lit as fit beside the card. low: if not even the first one fits, its lower end is in sight */
   const WALK = [
     { name: "rule", ticket: true, low: true, light: ["#rule, #ticket .tuner", "#whose", "#ticket .above", "#ticket .rule"], title: "You set the rule",
-      says: () => `The filled boxes are the numbers of the rule. Choose one: it turns yellow, and the slider changes it.${mine.own ? " Your own choices come back at the end." : ""}`,
+      says: () => mine.own ? "Choose a filled box: it turns yellow, and the slider changes it. Your own choices come back at the end." : "The filled boxes are the numbers of the rule. Choose one: it turns yellow, and the slider changes it.",          // on a phone, one more line on the card would push the first line of the rule into the shadow
       ask: () => { const k = flat.matches ? "of10" : "days"; return `choose “${PARAMS[k].say(EXPERTS[k])}” and drag the slider.`; }, done: judged },          // held sideways, only the end of the sentence is in sight
     { name: "answer", ticket: true, start: EXAMPLE, light: [".ticket .pair, .ticket .said", "[data-of]", ".ticket .answer"], title: "The answer, then and now",
       says: () => `The big numbers: how many places were snow-safe in ${years("then")}, and how many are today. The arrows undo a change, or redo it.`,
@@ -39,7 +54,7 @@
       says: "Every dot is a place. Blue is still snow-safe, orange no longer, grey neither then nor now.",
       ask: () => "choose a dot.", done: R => map.chosen && state.place !== null && [`${PLACES[state.place].name}, ${metres(PLACES[state.place].altitude)} m`, `${SAY(R.places[state.place].state)}.`] },
     { name: "heights", light: () => ["#heights", land(), "#map-title button"], title: "Only some altitudes",
-      says: "This strip shows how high every place lies. Its thick line marks the altitudes that count.",
+      says: () => `The strip ${size.slim ? "under the map" : "on the right"} shows how high every place lies. Its thick line marks the altitudes that count.`,
       ask: () => "drag an end of the line.", done: both },
     { name: "list", most: 520, light: () => ["#years", ...rows(2)], title: "Every winter since 1961",
       says: "One row is one place, one bar one winter: blue was good, grey was not. The numbers: good winters of ten, then and now.",
@@ -73,13 +88,40 @@
   let mine = null, step = null, next = null, example = false, usual = 0;     // mine: the reader's own view. step: what is shown. next: what comes with the next picture
   let card, light, lit = [], dark = new Set(), from = [0, 0, 0, 0], since = 0, went = 0, quiet = 0, scrolled = 0, fingers = 0, mouse = false, stood = "", off;
 
+  /* ---- which way? A small ticket with two halves opens under the button. A second click, a click beside it, Escape or the back button closes it, and nothing has changed */
+  const HALVES = {
+    walk: { title: "Walk through it", says: () => `${steps().length} steps, you try each one`, icon: '<path d="M6.4 19.2c0-3.6 1.6-6 3.9-6s3.7 2.4 3.7 5.8c0 2.3-.9 3.7-1.2 5.3H7.9c-.4-1.7-1.5-3-1.5-5.1zM8.2 26.2h4.5c.2 2.9-.6 4.6-2.2 4.6s-2.5-1.7-2.3-4.6z"/><path d="M25.6 7.2c0-3.6-1.6-6-3.9-6S18 3.6 18 7c0 2.3.9 3.7 1.2 5.3h4.9c.4-1.7 1.5-3 1.5-5.1zM23.8 14.2h-4.5c-.2 2.9.6 4.6 2.2 4.6s2.5-1.7 2.3-4.6z"/>' },          // two footprints
+    watch: { title: "Watch the video", says: () => `${film.lasts}, with a computer voice and subtitles`, icon: '<path fill-rule="evenodd" d="M7.2 6.5h17.6a4.6 4.6 0 0 1 4.6 4.6v6.2a6.6 6.6 0 0 1-6.6 6.6h-1.7c-1.7 0-2.6-.8-3.3-2-.9-1.5-2.7-1.5-3.6 0-.7 1.2-1.6 2-3.3 2H9.2a6.6 6.6 0 0 1-6.6-6.6v-6.2a4.6 4.6 0 0 1 4.6-4.6zM12.7 9.7v9.8l8-4.9z"/><path d="M0 10.6h1.5v7.6H0zM30.5 10.6H32v7.6h-1.5z"/>' },          // ski goggles, with the sign for "play" in the lens
+  };
+  let ways = null;
+  function ask() {
+    if (ways) return shut();
+    if (mine || performance.now() < quiet) return;
+    if (typeof film === "undefined") return begin();
+    over.enter(() => shut("back"));
+    const all = Object.assign(document.createElement("div"), { id: "tour-ways", innerHTML: Object.entries(HALVES).map(([id, h]) => `<button id="${id}"><svg viewBox="0 0 32 32" aria-hidden="true">${h.icon}</svg><b>${h.title}</b><span></span></button>`).join("<i></i>") }), beside = Object.assign(document.createElement("div"), { id: "tour-beside", onclick: () => shut() });          // beside: covers the page, so that the click that closes the choice presses nothing else
+    const fill = () => { for (const id in HALVES) $(`#${id} span`).textContent = HALVES[id].says(); }, how = { signal: (ways = new AbortController()).signal }, tools = button.parentElement;
+    all.setAttribute("role", "group"); all.setAttribute("aria-label", "Two ways to learn how this page works");
+    tools.append(all); document.body.append(beside); button.setAttribute("aria-expanded", "true"); fill();
+    $("#walk").onclick = () => { shut("next"); begin(); }; $("#watch").onclick = () => { shut("next"); film.open(begin); };
+    slim.addEventListener("change", fill, how);                              // a tablet that is turned has one step more, or less
+    addEventListener("keydown", e => { if (e.key === "Escape") shut(); }, how); addEventListener("focusin", e => { if (!tools.contains(e.target)) shut("by"); }, how);
+    addEventListener("scroll", () => { if (all.getBoundingClientRect().bottom < 0) shut("by"); }, { ...how, passive: true });
+    $("#walk").focus({ preventScroll: true });
+  }
+  function shut(how) {                                                       // next: the film or the tutorial takes its place. back: closed by the back button. by: the reader is somewhere else already, there the keyboard stays
+    if (!ways) return;
+    ways.abort(); ways = null; $("#tour-ways").remove(); $("#tour-beside").remove(); button.setAttribute("aria-expanded", "false");
+    if (!how || how === "back") button.focus({ preventScroll: true });
+    if (!how || how === "by") over.leave();
+  }
+
   /* ---- start, one step to another, end */
   function begin() {
     if (mine || state.busy || performance.now() < quiet) return;
     if (frame) return void requestAnimationFrame(begin);                     // a change is just being drawn
-    address();                                                               // what the reader changed a moment ago belongs into the address, then it rests until the end
+    over.enter(() => { if (location.href === mine?.at) end("back"); });      // now the address is up to date. It rests until the end
     mine = { state: { ...state }, chosen: map.chosen, kept: wall.kept, log: { past: [...log.past], next: [...log.next], at: log.at }, y: scrollY, own: location.hash.length > 1, at: location.href };          // own: what differs from the start stands in the address
-    history.pushState(null, "");                                             // one entry more: the back button of a phone leaves the tutorial, not the page
     light = Object.assign(document.createElement("div"), { id: "tour-light" });
     card = Object.assign(document.createElement("section"), { id: "tour-card", innerHTML: `<button class="close sign shut" id="tour-end" aria-label="End the tutorial"></button><div id="tour-text" aria-live="polite"><h2 id="tour-title"></h2><p id="tour-says"></p><p id="tour-try"></p></div>
       <div id="tour-holes" aria-hidden="true"></div><div id="tour-foot"><button class="link" id="tour-back">Back</button><span id="tour-count"></span><button class="plain" id="tour-next"></button></div>` });
@@ -88,7 +130,7 @@
     $("#tour-end").onclick = () => end(); $("#tour-back").onclick = () => move(-1); $("#tour-next").onclick = () => move(1);
     off = new AbortController(); const on = (kinds, f, how = {}) => { for (const kind of kinds.split(" ")) addEventListener(kind, f, { ...how, signal: off.signal }); };
     let wait, was = innerWidth;
-    on("keydown", key, { capture: true }); on("popstate", () => { if (location.href === mine.at) end("back"); }); on("hashchange", () => end("link")); on("scroll", () => { scrolled = performance.now(); }, { passive: true });
+    on("keydown", key, { capture: true }); on("hashchange", () => end("link")); on("scroll", () => { scrolled = performance.now(); }, { passive: true });
     on("touchstart touchend touchcancel", e => { fingers = e.touches.length; }, { capture: true, passive: true }); on("pointerdown pointermove pointerup", e => { if (e.pointerType === "mouse") mouse = e.buttons > 0; }, { capture: true, passive: true });
     on("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (!step || next) return; if (step.slim && !slim.matches) go(WALK[WALK.indexOf(step) + 1]); else if (innerWidth !== was) { next = step; arrive(); } else seat(goal()); was = innerWidth; }, 200); });          // app.js builds the page again 120 ms after a turn of the phone
     from = [0, 0, innerWidth, innerHeight + scrollY]; go(steps()[0]); requestAnimationFrame(look);          // the light closes in from the whole window
@@ -128,7 +170,7 @@
     if (!mine || mine.over) return;
     if (!$("#bar-more").hidden) $("#bar-open").click();
     if (how === "link") { Object.assign(state, { all: mine.state.all, unfold: mine.state.unfold }); Object.assign(log, mine.log); } else give();
-    mine.over = true; step = next = null; off.abort(); if (!how) history.back();          // the entry of begin() is no longer needed
+    mine.over = true; step = next = null; off.abort(); if (!how) over.leave();
     requestAnimationFrame(() => {
       for (const e of dark) e.removeAttribute("inert");
       light.remove(); card.remove(); delete document.body.dataset.tour; bar.style.bottom = "";
@@ -216,5 +258,6 @@
     if (!fingers && !mouse && performance.now() - scrolled > 160) { const to = goal(); if (Math.abs(to - scrollY) > 1.5) roll(to); }
   }
 
-  button.hidden = !("inert" in button); button.onclick = begin;              // a browser from before 2023 may not know "inert": there the shadow would not keep clicks away
+  button.setAttribute("aria-expanded", "false");
+  button.hidden = !("inert" in button); button.onclick = ask;                // a browser from before 2023 may not know "inert": there the shadow would not keep clicks away
 }

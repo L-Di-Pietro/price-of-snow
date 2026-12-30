@@ -338,8 +338,10 @@ function drawMap(R) {
   line.replaceChildren(says, b);
 }
 const later = f => requestAnimationFrame(() => requestAnimationFrame(f));
-function goTo(e, free = 110) {
-  const r = e.getBoundingClientRect();
+let jumped = -1e4;
+function goTo(e, free = 110) {                                               // a link inside the page gets its own entry in the history: the back button leads to where the reader was, with the rule as it is by then, and not off the page
+  if (performance.now() - jumped > 500) { address(); history.replaceState({ jumped: true }, ""); history.pushState(null, ""); }          // once for a double click
+  jumped = performance.now(); const r = e.getBoundingClientRect();
   scrollTo({ top: scrollY + r.top - free, behavior: calm.matches ? "auto" : "smooth" });
 }
 
@@ -526,7 +528,7 @@ function drawPlace(R) {
   if (!state.open) return;
   const d = PLACES[p], r = R.places[p], say = (n, t) => `${n}\u00a0of\u00a0${t.all}`;
   panel.className = `place is-${r.state}${doubt(R, p) ? " is-doubt" : ""}${size.full < 700 ? " slim-place" : ""}`;
-  inside("#verdict-title").innerHTML = (doubt(R, p) && r.state !== "short" ? `${d.name} ${recent() ? "is" : "was"} snow-safe by this rule, but its snow record is doubtful` : r.state === "never" ? !d.note && 10 * r.then.share >= 2 && 2 * r.now.share < r.then.share ? `${d.name} was not snow-safe, and lost most of its good winters` : recent() ? `${d.name} was not snow-safe then, and is not now` : `${d.name} was ${SAY("never")}` : `${d.name} ${recent() ? "is" : "was"} ${SAY(r.state)}`).replace(/snow-safe/g, `<span class="whole">snow-safe</span>`);
+  inside("#verdict-title").innerHTML = (doubt(R, p) && r.state !== "short" ? `${d.name} ${recent() ? "is" : "was"} snow-safe by this rule, but its snow record is doubtful` : r.state === "never" ? !d.note && 10 * r.then.share >= 2 && 2 * r.now.share < r.then.share ? `${d.name} was not snow-safe, and lost ${r.now.good ? "most of" : "all"} its good winters` : recent() ? `${d.name} was not snow-safe then, and is not now` : `${d.name} was ${SAY("never")}` : `${d.name} ${recent() ? "is" : "was"} ${SAY(r.state)}`).replace(/snow-safe/g, `<span class="whole">snow-safe</span>`);
   inside("#verdict").textContent = r.state === "short" ? `Only ${r.then.all} winters in ${years("then")} and ${r.now.all} in ${years("now")} were measured well enough between these dates.` : `${say(r.now.good, r.now)} winters ${r.now.good === 1 ? "was" : "were"} good in ${years("now")}. The rule asks for ${state.of10}\u00a0of\u00a010. In ${years("then")} it was ${say(r.then.good, r.then)}.`;
   const note = inside("#note"), tries = inside("#tries");
   note.hidden = !d.note; note.textContent = [d.note, without(R, p)].filter(Boolean).join(" ").replace("Careful: ", "");
@@ -997,7 +999,7 @@ function build() {                                                          // w
   const slim = innerWidth < 720, full = wide("#groups"), names = slim ? 0 : Math.ceil(d3.max(PLACES, d => width(d.name + (d.note ? "*" : ""), "s2", 800) + width(`${d3.format(",")(d.altitude)} m`, "s1", 400))) + 20, side = slim ? 0 : 50, bars = full - names - 2 * side, gap = slim ? 5 : 10, step = (bars - 2 * gap) / W;
   for (const [key, longest] of [["cm", [TOP_CM]], ["days", [100]], ["from", [29, 60, 91, 119, 151]], ["to", [29, 60, 91, 119, 151]], ["of10", [10]]]) $(`#rule [data-k=${key}]`).style.minWidth = `${Math.ceil(d3.max(longest, v => width((PARAMS[key].brief || PARAMS[key].say)(v), "s4", 900))) + 18}px`;          // room for the longest number: the lines of the sentence never break anew while somebody drags
   document.documentElement.style.setProperty("--names", `${names}px`); document.documentElement.style.setProperty("--bars", `${bars}px`);
-  size = { slim, full, bars, step, gap, bar: step - (slim ? 1.2 : 2), at: w => w * step + (w > PERIOD.then.at(-1) ? gap : 0) + (w >= PERIOD.now[0] ? gap : 0), map: wide("#map"), chart: full, track: wide("#ticket .track"), barTrack: innerWidth - 2 * parseFloat(css.getPropertyValue("--edge")) - 116, curve: full < 700 ? full : (full - 44) * 1.42 / 2.42 };
+  size = { slim, full, bars, step, gap, bar: step - (slim ? 1.2 : 2), at: w => w * step + (w > PERIOD.then.at(-1) ? gap : 0) + (w >= PERIOD.now[0] ? gap : 0), map: wide("#map"), chart: full, track: wide("#ticket .track"), barTrack: document.documentElement.clientWidth - 2 * parseFloat(css.getPropertyValue("--edge")) - 116, curve: full < 700 ? full : (full - 44) * 1.42 / 2.42 };
   buildMap(); buildWall();
   map.line = map.key = other.key = drawField.spot = drawField.key = null;
   draw(); stick();
@@ -1012,7 +1014,11 @@ function stick() {                                                          // a
 function listen() {
   addEventListener("pointerdown", e => { held = hold(e.target.closest ? e.target : null); document.body.classList.remove("keys-used"); }, true);
   addEventListener("keydown", () => { held = hold(document.activeElement); document.body.classList.add("keys-used"); }, true);
-  for (const b of $$("[data-k]")) b.onclick = () => set({ active: b.dataset.k });
+  const bar = $("#bar");
+  for (const b of $$("[data-k]")) b.onclick = () => {
+    set({ active: b.dataset.k }); if (!b.closest("#rule")) return;
+    later(() => { const low = $("#ticket .tuner").getBoundingClientRect().bottom + 8 + Math.max(bar.offsetHeight, innerWidth < 1060 ? 68 : 0) - innerHeight; if (low > 0) scrollBy({ top: low, behavior: calm.matches ? "auto" : "smooth" }); });          // on a phone, its slider may still lie below the window, or where the small bar will come (68 px). later: its words may need one more line than those before
+  };
   for (const t of $$("[data-tuner]")) {
     const r = $("input", t);
     let finger = null;                                                       // a finger that lands on the slider may only want to scroll: wait until it moves sideways or lifts
@@ -1047,8 +1053,9 @@ function listen() {
   $("#experts").onclick = e => { if (e.detail < 2) goTo($("#experts-rule")); };          // not the second click of a double click on the way back: the two links take turns in one place
   addEventListener("keydown", e => { if (!(e.metaKey || e.ctrlKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k === "z" || k === "y") { e.preventDefault(); k === "y" || e.shiftKey ? travel(log.next, log.past) : travel(log.past, log.next); } });
   $("#copy").onclick = copy; $("#save-table").onclick = saveTable; $("#save-picture").onclick = savePicture;
-  addEventListener("hashchange", e => { const view = unpack(new URL(e.newURL).hash); map.chosen = view.chosen; set(view.patch, false, true); });          // a link to another view, opened on this page
-  const bar = $("#bar"), more = $("#bar-more"), unfold = open => { more.hidden = !open; $("#bar-open").setAttribute("aria-expanded", open); $("#bar-open").textContent = open ? "Done" : "Change the rule"; };
+  addEventListener("popstate", e => { if (e.state?.jumped) { history.replaceState(null, ""); address(); } });
+  addEventListener("hashchange", e => { if (e.newURL !== location.href) return; const view = unpack(new URL(e.newURL).hash); map.chosen = view.chosen; set(view.patch, false, true); });          // a link to another view, opened on this page
+  const more = $("#bar-more"), unfold = open => { more.hidden = !open; $("#bar-open").setAttribute("aria-expanded", open); $("#bar-open").textContent = open ? "Done" : "Change the rule"; };
   $("#bar-open").onclick = () => unfold(more.hidden);
   new IntersectionObserver(seen => { bar.hidden = seen.at(-1).intersectionRatio > .9; }, { threshold: [0, .5, .92, 1] }).observe($("#ticket .pair"));          // the two numbers are always in sight: on the ticket, or in the small bar
   new IntersectionObserver(seen => { const e = seen.at(-1); bar.classList.toggle("at-rule", e.isIntersecting); if (e.isIntersecting) unfold(false); }, { rootMargin: "0px 0px -80px" }).observe($("#ticket .rule"));
